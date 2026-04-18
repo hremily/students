@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  admin
+  user
+}
+
+model User {
+  id            String @id @default(cuid())
+  email         String @unique
+  name          String
+  speciality    String
+  course_number Int
+
+  role Role @default(user)
+
+  attendances SubjectAttendance[]
+  grades      SubjectGrade[]
+  absences    Absence[]
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+model Subject {
+  id          String @id @default(cuid())
+  name        String
+  description String
+
+  attendances SubjectAttendance[]
+  grades      SubjectGrade[]
+  absences    Absence[]
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+model SubjectAttendance {
+  id          String   @id @default(cuid())
+  user_id     String
+  subject_id  String
+  attended_at DateTime @default(now())
+
+  user    User    @relation(fields: [user_id], references: [id])
+  subject Subject @relation(fields: [subject_id], references: [id])
+}
+
+model SubjectGrade {
+  id         String @id @default(cuid())
+  user_id    String
+  subject_id String
+  grade      Float
+
+  user    User    @relation(fields: [user_id], references: [id])
+  subject Subject @relation(fields: [subject_id], references: [id])
+}
+
+model Absence {
+  id         String @id @default(cuid())
+  user_id    String
+  subject_id String
+  reason     String
+
+  user    User    @relation(fields: [user_id], references: [id])
+  subject Subject @relation(fields: [subject_id], references: [id])
+}
